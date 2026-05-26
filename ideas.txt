@@ -1,0 +1,23 @@
+plan: 
+split the assembler pipeline into 8 stages instead of 2.
+instead of .block for scope independents i will make every local scope it's own obj.
+every round i go through the text, by that i mean every stage of the pipeline, i will keep track of which line im on
+
+1. parse indentation, group blocks of code into objs, remove comments, change any str to int, int, int etc.
+2. expand pseudo insts and decode .def, use recursive decoding later when getting var value
+3. address every block, label and inst, make a new assembler obj for every import and includes, save includes for later. decode .org and .reserv, take note to .num.
+5. decode other directives, wait for any includes to go through the same pipeline, add them to the current pipeline
+4. evaluate mathematical constant evals such as label + var or label >> var etc, replace with result of mathematical operation, check and parse instructions, basically make all inst ops numbers since at this stage that's possible
+6. go through every block and assemble instructions into their encoding
+7. make a mem map using all insts and vals, insts have a encoding to follow.
+8. save file
+
+# rules:
+all operands are seperated by a comma
+.reserv, .org, .import and .include can't use labels since it's needed in the address calc.
+a var can't define a label, a label can't define a var
+every label is it's own scope and external insts can't access inside the labels scope
+variables/constants are only visible to the current scope unless underscored like labels
+
+# example situations to solve
+a pseudo inst or inst uses a var -> that var is defined to a label -> that label is waiting for addressing
